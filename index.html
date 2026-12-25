@@ -1,0 +1,378 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOKOHO — 2027 New Year Wishing Jar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+          colors: {
+            obsidian: '#060812',
+            midnight: '#0c1226',
+            gold: {
+              300: '#fde68a',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Deep midnight sky & atmospheric radial glow */
+    body {
+      background: radial-gradient(circle at 50% 0%, #172042 0%, #090d1c 45%, #05070f 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Subtle glassmorphism card */
+    .glass {
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(251, 191, 36, 0.16);
+    }
+
+    .glass-strong {
+      background: rgba(10, 15, 32, 0.85);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+    }
+
+    /* Gold shimmer text */
+    .text-gold-gradient {
+      background: linear-gradient(135deg, #fef3c7 0%, #fbbf24 45%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* Gentle bobbing animation for tokens inside the jar */
+    @keyframes bob {
+      0%, 100% { transform: translateY(0px) rotate(var(--rot, 0deg)); }
+      50% { transform: translateY(-7px) rotate(calc(var(--rot, 0deg) + 3deg)); }
+    }
+    .animate-bob {
+      animation: bob var(--dur, 4s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    /* Jar ambient glow pulse */
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.45; transform: scale(1); }
+      50% { opacity: 0.8; transform: scale(1.06); }
+    }
+    .animate-glow {
+      animation: pulseGlow 4.5s ease-in-out infinite;
+    }
+
+    /* Twinkling stars background canvas */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Confetti canvas on top */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Drop-in token animation */
+    @keyframes dropIn {
+      0% { transform: translateY(-130px) scale(0.7) rotate(-25deg); opacity: 0; }
+      65% { transform: translateY(8px) scale(1.08) rotate(8deg); opacity: 1; }
+      85% { transform: translateY(-4px) scale(0.98) rotate(-3deg); }
+      100% { transform: translateY(0) scale(1) rotate(var(--rot, 0deg)); opacity: 1; }
+    }
+    .animate-drop {
+      animation: dropIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Theme variants for the jar */
+    .theme-gold {
+      --jar-glow: rgba(251, 191, 36, 0.32);
+      --jar-stroke: rgba(253, 230, 138, 0.65);
+      --jar-lid: linear-gradient(90deg, #b45309, #fbbf24, #fef3c7, #d97706);
+      --jar-tint: rgba(251, 191, 36, 0.08);
+    }
+    .theme-neon {
+      --jar-glow: rgba(56, 189, 248, 0.35);
+      --jar-stroke: rgba(125, 211, 252, 0.7);
+      --jar-lid: linear-gradient(90deg, #1d4ed8, #38bdf8, #a5f3fc, #6366f1);
+      --jar-tint: rgba(56, 189, 248, 0.09);
+    }
+    .theme-rose {
+      --jar-glow: rgba(244, 114, 182, 0.32);
+      --jar-stroke: rgba(251, 207, 232, 0.7);
+      --jar-lid: linear-gradient(90deg, #be185d, #f472b6, #fde68a, #ec4899);
+      --jar-tint: rgba(244, 114, 182, 0.09);
+    }
+
+    .jar-shell {
+      background: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, var(--jar-tint) 35%, rgba(255,255,255,0.03) 100%);
+      border: 1.5px solid var(--jar-stroke);
+      box-shadow:
+        inset 0 0 28px rgba(255,255,255,0.08),
+        inset -12px 0 24px rgba(0,0,0,0.22),
+        0 18px 50px rgba(0,0,0,0.55),
+        0 0 40px var(--jar-glow);
+    }
+    .jar-lid {
+      background: var(--jar-lid);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45), inset 0 2px 3px rgba(255,255,255,0.55);
+    }
+
+    /* Smooth view transitions */
+    .view-fade {
+      animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-400/30 selection:text-amber-100">
+  <!-- Ambient Starfield & Floating Embers -->
+  <canvas id="bg-canvas"></canvas>
+  <!-- Confetti Burst Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Main App Shell -->
+  <div class="relative z-10 min-h-screen flex flex-col">
+    <!-- Top Navigation Bar -->
+    <header class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
+      <button onclick="navigate('landing')" class="flex items-center gap-2.5 group focus:outline-none">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-300/25 to-amber-600/20 border border-amber-300/35 flex items-center justify-center shadow-lg shadow-amber-500/10 group-hover:scale-105 transition">
+          <!-- Glowing Mini Jar SVG Icon -->
+          <svg class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 4h8" />
+            <path d="M9 4v2.5c0 .4-.2.8-.5 1C7 8.5 6 10.2 6 12v6a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-6c0-1.8-1-3.5-2.5-4.5-.3-.2-.5-.6-.5-1V4" />
+            <path d="M12 11l.7 1.8 1.8.7-1.8.7L12 16l-.7-1.8-1.8-.7 1.8-.7L12 11z" fill="currentColor" />
+          </svg>
+        </span>
+        <span class="font-serif text-xl sm:text-2xl font-bold tracking-wider text-gold-gradient">MOKOHO</span>
+      </button>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Language Switcher (EN / HI / ES) -->
+        <div class="glass rounded-full p-0.5 flex items-center text-xs font-medium">
+          <button onclick="setLanguage('en')" data-lang="en" class="lang-btn px-2.5 py-1 rounded-full transition">EN</button>
+          <button onclick="setLanguage('hi')" data-lang="hi" class="lang-btn px-2.5 py-1 rounded-full transition">HI</button>
+          <button onclick="setLanguage('es')" data-lang="es" class="lang-btn px-2.5 py-1 rounded-full transition">ES</button>
+        </div>
+
+        <!-- Quiet Support Button -->
+        <button onclick="openSupportModal()" class="hidden sm:inline-flex items-center gap-1.5 glass hover:border-amber-300/45 text-amber-200/90 hover:text-amber-100 text-xs font-medium px-3.5 py-2 rounded-full transition">
+          <span>✨</span>
+          <span data-i18n="navSupport">Support MOKOHO</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-8 flex flex-col items-center justify-center">
+
+      <!-- ==================== 1. LANDING VIEW ==================== -->
+      <section id="view-landing" class="view-fade w-full max-w-2xl text-center flex flex-col items-center">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full glass text-amber-200/90 text-xs font-medium tracking-wide mb-5">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse"></span>
+          <span data-i18n="badge">NEW YEAR 2027 • TIME-LOCKED WISHES</span>
+        </div>
+
+        <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-bold leading-tight tracking-tight text-white mb-4">
+          <span data-i18n="headlinePrefix">Let your friends fill your</span>
+          <span class="text-gold-gradient italic">2027</span>
+          <span data-i18n="headlineSuffix">jar.</span>
+        </h1>
+
+        <p class="text-slate-300/90 text-sm sm:text-base max-w-lg leading-relaxed mb-8" data-i18n="subheadline">
+          They drop time-locked wishes &amp; gifts inside. You open them at midnight on January 1, 2027.
+        </p>
+
+        <!-- Central Animated Glowing Glass Wishing Jar -->
+        <div class="relative w-56 h-72 sm:w-64 sm:h-80 flex items-center justify-center mb-8 theme-gold">
+          <!-- Ambient Halo -->
+          <div class="absolute inset-4 rounded-full bg-amber-400/20 blur-3xl animate-glow"></div>
+
+          <!-- Jar Container -->
+          <div class="relative w-44 h-60 sm:w-48 sm:h-64 flex flex-col items-center">
+            <!-- Cork / Metallic Lid -->
+            <div class="jar-lid w-28 h-7 rounded-t-xl rounded-b-md z-20 relative border border-amber-200/60">
+              <div class="absolute inset-x-3 top-1.5 h-1 rounded-full bg-white/40"></div>
+            </div>
+            <!-- Jar Neck -->
+            <div class="w-24 h-4 bg-white/10 border-x border-amber-200/40 z-10 backdrop-blur-sm"></div>
+            <!-- Glass Body -->
+            <div class="jar-shell relative w-full flex-1 rounded-t-[2.2rem] rounded-b-[2.8rem] overflow-hidden -mt-0.5">
+              <!-- Glass Highlight Reflection -->
+              <div class="absolute top-4 left-3.5 w-3.5 h-32 rounded-full bg-gradient-to-b from-white/30 to-transparent blur-[1px]"></div>
+              <div class="absolute top-8 right-3.5 w-1.5 h-16 rounded-full bg-white/15 blur-[1px]"></div>
+
+              <!-- Floating Wishes Inside Hero Jar -->
+              <div class="absolute inset-0 flex items-end justify-center p-4">
+                <span class="text-2xl animate-bob absolute bottom-5 left-5" style="--rot:-14deg; --dur:3.8s;">📜</span>
+                <span class="text-2xl animate-bob absolute bottom-6 right-5" style="--rot:12deg; --dur:4.3s; --delay:0.4s;">🎁</span>
+                <span class="text-xl animate-bob absolute bottom-14 left-12" style="--rot:8deg; --dur:3.4s; --delay:0.8s;">⭐</span>
+                <span class="text-2xl animate-bob absolute bottom-16 right-8" style="--rot:-10deg; --dur:4.8s; --delay:0.2s;">💌</span>
+                <span class="text-lg animate-bob absolute bottom-24 left-6" style="--rot:20deg; --dur:3.6s; --delay:1s;">✨</span>
+                <span class="text-lg animate-bob absolute bottom-28 right-10" style="--rot:-15deg; --dur:4.1s; --delay:0.6s;">🌟</span>
+                <span class="text-xl animate-bob absolute bottom-7 left-16" style="--rot:5deg; --dur:3.9s; --delay:1.2s;">📜</span>
+              </div>
+
+              <!-- Subtle Base Warm Glow -->
+              <div class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-amber-400/25 to-transparent"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div class="w-full max-w-sm flex flex-col gap-3">
+          <button onclick="navigate('create')" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 text-obsidian font-semibold text-base shadow-lg shadow-amber-500/25 hover:brightness-110 active:scale-[0.98] transition flex items-center justify-center gap-2">
+            <span data-i18n="btnCreate">Create my jar</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+
+          <button onclick="openEnterCodeModal()" class="w-full py-3.5 px-6 rounded-2xl glass hover:bg-slate-800/70 hover:border-amber-300/35 text-slate-100 font-medium text-sm transition flex items-center justify-center gap-2">
+            <span data-i18n="btnEnterCode">Already have a jar? Enter code</span>
+          </button>
+        </div>
+
+        <!-- Subtle Creator Support CTA -->
+        <button onclick="openSupportModal()" class="mt-6 text-xs text-slate-400 hover:text-amber-300 transition flex items-center gap-1.5">
+          <span>💛</span>
+          <span data-i18n="ctaSupport">Enjoying MOKOHO? Support the creator</span>
+        </button>
+      </section>
+
+      <!-- ==================== 2. CREATE JAR VIEW ==================== -->
+      <section id="view-create" class="hidden view-fade w-full max-w-md">
+        <button onclick="navigate('landing')" class="mb-5 inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-amber-200 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+          <span data-i18n="back">Back</span>
+        </button>
+
+        <div class="glass-strong rounded-3xl p-6 sm:p-8 shadow-2xl">
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white mb-1.5" data-i18n="createTitle">Create your 2027 jar</h2>
+          <p class="text-slate-400 text-xs sm:text-sm mb-6" data-i18n="createSubtitle">No email or password needed. Get a shareable link in 5 seconds.</p>
+
+          <form onsubmit="handleCreateJar(event)" class="space-y-5">
+            <!-- Owner Name -->
+            <div>
+              <label for="owner-name-input" class="block text-xs font-medium text-amber-200/90 mb-2" data-i18n="labelYourName">Your name or nickname</label>
+              <input
+                id="owner-name-input"
+                type="text"
+                required
+                maxlength="24"
+                placeholder="e.g., Aarav, Priya, Mokoho"
+                class="w-full rounded-xl bg-slate-900/80 border border-slate-700/80 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none px-4 py-3 text-sm text-white placeholder:text-slate-500 transition"
+              />
+            </div>
+
+            <!-- Theme Selector -->
+            <div>
+              <label class="block text-xs font-medium text-amber-200/90 mb-2" data-i18n="labelTheme">Choose your jar theme</label>
+              <div class="grid grid-cols-3 gap-2.5">
+                <button type="button" onclick="selectCreateTheme('gold')" data-theme-btn="gold" class="theme-choice active p-3 rounded-2xl border border-amber-400 bg-amber-400/10 flex flex-col items-center gap-2 transition">
+                  <span class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-200 via-amber-400 to-amber-600 shadow-lg shadow-amber-500/30"></span>
+                  <span class="text-[11px] font-medium text-amber-100">Classic Gold</span>
+                </button>
+                <button type="button" onclick="selectCreateTheme('neon')" data-theme-btn="neon" class="theme-choice p-3 rounded-2xl border border-slate-700 bg-slate-900/60 hover:border-sky-400/60 flex flex-col items-center gap-2 transition">
+                  <span class="w-8 h-8 rounded-full bg-gradient-to-br from-sky-200 via-sky-400 to-indigo-500 shadow-lg shadow-sky-500/30"></span>
+                  <span class="text-[11px] font-medium text-slate-300">Midnight Neon</span>
+                </button>
+                <button type="button" onclick="selectCreateTheme('rose')" data-theme-btn="rose" class="theme-choice p-3 rounded-2xl border border-slate-700 bg-slate-900/60 hover:border-pink-400/60 flex flex-col items-center gap-2 transition">
+                  <span class="w-8 h-8 rounded-full bg-gradient-to-br from-pink-200 via-pink-400 to-amber-200 shadow-lg shadow-pink-500/30"></span>
+                  <span class="text-[11px] font-medium text-slate-300">Rose Champagne</span>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 text-obsidian font-semibold text-sm shadow-lg shadow-amber-500/20 hover:brightness-110 active:scale-[0.98] transition" data-i18n="btnGenerate">
+              Generate my shareable jar ✨
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== 3. JAR VIEW (OWNER & FRIEND) ==================== -->
+      <section id="view-jar" class="hidden view-fade w-full max-w-4xl">
+        <!-- Top Perspective Switcher Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+          <div class="glass rounded-full p-1 inline-flex self-center sm:self-auto">
+            <button onclick="setJarPerspective('owner')" id="tab-owner" class="px-4 py-1.5 rounded-full text-xs font-semibold transition bg-amber-400 text-obsidian">
+              Owner View (My Jar)
+            </button>
+            <button onclick="setJarPerspective('friend')" id="tab-friend" class="px-4 py-1.5 rounded-full text-xs font-semibold transition text-slate-300 hover:text-white">
+              Friend View (Drop Gift)
+            </button>
+          </div>
+
+          <!-- Live Countdown Pill -->
+          <div class="glass rounded-full px-4 py-1.5 inline-flex items-center justify-center gap-2 self-center sm:self-auto text-xs">
+            <span class="text-amber-300">⏳</span>
+            <span class="text-slate-400" data-i18n="opensIn">Opens in:</span>
+            <span id="countdown-display" class="font-mono font-semibold text-amber-200 tracking-tight">--d --h --m --s</span>
+          </div>
+        </div>
+
+        <!-- Main 2-Column Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- LEFT COLUMN: The Interactive Wishing Jar -->
+          <div class="lg:col-span-5 glass rounded-3xl p-6 flex flex-col items-center text-center">
+            <h2 id="jar-title" class="font-serif text-2xl font-bold text-white mb-1">Aarav's 2027 Jar</h2>
+            <p class="text-xs text-slate-400 mb-5">
+              <span id="wish-count-text" class="text-amber-300 font-semibold">4</span>
+              <span data-i18n="wishesInside">wishes sealed inside</span>
+            </p>
+
+            <!-- Dynamic Theme Jar -->
+            <div id="active-jar-theme" class="relative w-56 h-72 flex items-center justify-center theme-gold mb-5">
+              <div class="absolute inset-4 rounded-full blur-3xl animate-glow" style="background: var(--jar-glow);"></div>
+              <div class="relative w-44 h-64 flex flex-col items-center">
+                <div class="jar-lid w-28 h-7 rounded-t-xl rounded-b-md z-20 relative border border-white/40">
+                  <div class="absolute inset-x-3 top-1.5 h-1 rounded-full bg-white/40"></div>
+                </div>
+                <div class="w-24 h-4 bg-white/10 border-x border-white/30 z-10 backdrop-blur-sm"></div>
+                <div class="jar-shell relative w-full flex-1 rounded-t-[2.2rem] rounded-b-[2.8rem] overflow-hidden -mt-0.5">
+                  <div class="absolute top-4 left-3.5 w-3.5 h-32 rounded-full bg-gradient-to-b from-white/30 to-transparent blur-[1px] pointer-events-none"></div>
+                  <!-- Dynamic Tokens Rendered Here -->
+                  <div id="jar-tokens-container" class="absolute inset-0"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Access Code & Share Actions (Owner) -->
+            <div class="w-full space-y-2.5">
+              <div class="flex items-center justify-between bg-slate-900/70 border border-slate-700/70 rounded-xl px-3.5 py-2.5">
+                <div class="text-left">
+                  <p class="text-[10px] uppercase tracking-wider text-slate-400">Access Code</p>
+                  <p id="jar-code-display" class="font-mono text-sm font-bold text-amber-300">MK-2027</p>
+                </div>
+                <button onclick="copyText(currentJar.code, 'Access code copied!')" class="text-xs px-3 py-1.5 rounded-lg 
