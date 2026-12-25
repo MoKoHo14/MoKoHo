@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MOKOHO — 2027 New Year Wishing Jar</title>
+  <meta property="og:title" content="MOKOHO — 2027 New Year Wishing Jar" />
+  <meta property="og:description" content="Drop a secret wish, memory, or roast in my 2027 Wishing Jar! Sealed until Jan 1 at midnight." />
+  <meta property="og:type" content="website" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -203,7 +206,7 @@
                 </button>
               </div>
             </div>
-            <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 text-obsidian font-semibold text-sm shadow-lg shadow-amber-500/20 hover:brightness-110 transition">
+            <button type="submit" id="btn-generate-jar" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 text-obsidian font-semibold text-sm shadow-lg shadow-amber-500/20 hover:brightness-110 transition">
               Generate my shareable jar ✨
             </button>
           </form>
@@ -227,7 +230,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div class="lg:col-span-5 glass rounded-3xl p-6 flex flex-col items-center text-center">
             <h2 id="jar-title" class="font-serif text-2xl font-bold text-white mb-1">MOKOHO's 2027 Jar</h2>
-            <p class="text-xs text-slate-400 mb-5"><span id="wish-count-text" class="text-amber-300 font-semibold">4</span> wishes sealed inside</p>
+            <p class="text-xs text-slate-400 mb-5"><span id="wish-count-text" class="text-amber-300 font-semibold">0</span> wishes sealed inside</p>
             <div id="active-jar-theme" class="relative w-56 h-72 flex items-center justify-center theme-gold mb-5">
               <div class="absolute inset-4 rounded-full blur-3xl animate-glow" style="background: var(--jar-glow);"></div>
               <div class="relative w-44 h-64 flex flex-col items-center">
@@ -285,7 +288,7 @@
                   <label for="friend-msg-input" class="block text-xs font-medium text-amber-200/90 mb-1.5">Your wish, memory, or roast</label>
                   <textarea id="friend-msg-input" required rows="3" maxlength="240" placeholder="Write something for 2027..." class="w-full rounded-xl bg-slate-900/80 border border-slate-700/80 focus:border-amber-400 outline-none px-4 py-2.5 text-sm text-white placeholder:text-slate-500 resize-none"></textarea>
                 </div>
-                <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 text-obsidian font-semibold text-sm shadow-lg shadow-amber-500/20 hover:brightness-110 transition">Drop in Jar ✨</button>
+                <button type="submit" id="btn-drop-wish" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 text-obsidian font-semibold text-sm shadow-lg shadow-amber-500/20 hover:brightness-110 transition">Drop in Jar ✨</button>
               </form>
             </div>
           </div>
@@ -302,7 +305,7 @@
   <div id="modal-code" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
     <div class="glass-strong rounded-3xl p-6 w-full max-w-sm shadow-2xl">
       <h3 class="font-serif text-xl font-bold text-white mb-1">Enter your jar code</h3>
-      <p class="text-xs text-slate-400 mb-4">Example: <span class="font-mono text-amber-300">MK-2027</span></p>
+      <p class="text-xs text-slate-400 mb-4">Paste the code you got when creating your jar.</p>
       <input id="enter-code-input" type="text" placeholder="MK-XXXX" class="w-full rounded-xl bg-slate-900/80 border border-slate-700 focus:border-amber-400 outline-none px-4 py-3 text-sm font-mono text-white uppercase mb-4" />
       <div class="flex gap-2">
         <button onclick="closeEnterCodeModal()" class="flex-1 py-2.5 rounded-xl glass text-xs text-slate-300">Cancel</button>
@@ -324,52 +327,47 @@
 
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[120] px-4 py-2.5 rounded-full bg-slate-900/95 border border-amber-400/40 text-amber-100 text-xs font-medium shadow-2xl"></div>
 
-  <script>
-    const STORAGE_KEY = 'mokoho_2027_jars_v1';
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBv8BwQwSU_4skHVgZTHKtq2iczK3C-ODg",
+      authDomain: "mokoho-8172e.firebaseapp.com",
+      projectId: "mokoho-8172e",
+      storageBucket: "mokoho-8172e.firebasestorage.app",
+      messagingSenderId: "333303532854",
+      appId: "1:333303532854:web:007fe00465be39a941b797",
+      measurementId: "G-PZ43VH733Y"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
     let selectedTheme = 'gold';
     let selectedGift = '📜';
     let isRevealed = false;
+    let currentJar = { code: 'MK-2027', owner: 'MOKOHO', theme: 'gold', wishes: [] };
 
-    const defaultJar = {
-      code: 'MK-2027',
-      owner: 'MOKOHO',
-      theme: 'gold',
-      wishes: [
-        { icon: '📜', from: 'Aarav', text: 'Hope 2027 brings you your biggest win yet!' },
-        { icon: '🎁', from: 'Anonymous', text: 'Stop overthinking and launch that project!' },
-        { icon: '💌', from: 'Priya', text: 'Best memories of 2026 were with the squad.' },
-        { icon: '⭐', from: 'Rohan', text: 'More trips, less stress in 2027!' }
-      ]
-    };
-
-    function loadJars() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { [defaultJar.code]: defaultJar }; }
-      catch { return { [defaultJar.code]: defaultJar }; }
-    }
-    function saveJars(j) { localStorage.setItem(STORAGE_KEY, JSON.stringify(j)); }
-
-    let jars = loadJars();
-    let currentJar = jars[defaultJar.code] || defaultJar;
-
-    function navigate(view) {
+    window.navigate = function(view) {
       ['landing', 'create', 'jar'].forEach(v => {
         const el = document.getElementById('view-' + v);
         if (el) el.classList.toggle('hidden', v !== view);
       });
       if (view === 'jar') renderJar();
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    };
 
-    function setLanguage(lang) {
+    window.setLanguage = function(lang) {
       document.querySelectorAll('.lang-btn').forEach(btn => {
         const active = btn.dataset.lang === lang;
         btn.classList.toggle('bg-amber-400', active);
         btn.classList.toggle('text-obsidian', active);
         btn.classList.toggle('text-slate-300', !active);
       });
-    }
+    };
 
-    function selectCreateTheme(theme) {
+    window.selectCreateTheme = function(theme) {
       selectedTheme = theme;
       document.querySelectorAll('.theme-choice').forEach(btn => {
         const active = btn.dataset.themeBtn === theme;
@@ -377,35 +375,62 @@
         btn.classList.toggle('bg-amber-400/10', active);
         btn.classList.toggle('border-slate-700', !active);
       });
-    }
+    };
 
-    function handleCreateJar(e) {
+    window.handleCreateJar = async function(e) {
       e.preventDefault();
       const name = document.getElementById('owner-name-input').value.trim();
       if (!name) return;
-      const code = 'MK-' + Math.random().toString(36).substring(2, 6).toUpperCase();
-      const newJar = { code, owner: name, theme: selectedTheme, wishes: [] };
-      jars[code] = newJar;
-      saveJars(jars);
-      currentJar = newJar;
-      isRevealed = false;
-      setJarPerspective('owner');
-      navigate('jar');
-      launchConfetti();
-      showToast('Your 2027 jar is ready!');
+      const btn = document.getElementById('btn-generate-jar');
+      btn.disabled = true;
+      btn.textContent = 'Creating jar...';
+      try {
+        const code = 'MK-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+        const newJar = { code, owner: name, theme: selectedTheme, wishes: [], createdAt: Date.now() };
+        await setDoc(doc(db, 'jars', code), newJar);
+        currentJar = newJar;
+        window.currentJar = newJar;
+        isRevealed = false;
+        setJarPerspective('owner');
+        navigate('jar');
+        launchConfetti();
+        showToast('Your live 2027 jar is ready!');
+      } catch (err) {
+        showToast('Error saving jar. Try again.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Generate my shareable jar ✨';
+      }
+    };
+
+    async function fetchJar(code, mode = 'owner') {
+      try {
+        const snap = await getDoc(doc(db, 'jars', code));
+        if (snap.exists()) {
+          currentJar = snap.data();
+          window.currentJar = currentJar;
+          setJarPerspective(mode);
+          navigate('jar');
+          return true;
+        }
+        return false;
+      } catch (err) {
+        showToast('Could not load jar.');
+        return false;
+      }
     }
 
     function renderJar() {
       document.getElementById('jar-title').textContent = `${currentJar.owner}'s 2027 Jar`;
       document.getElementById('jar-code-display').textContent = currentJar.code;
-      document.getElementById('wish-count-text').textContent = currentJar.wishes.length;
+      document.getElementById('wish-count-text').textContent = (currentJar.wishes || []).length;
       const themeEl = document.getElementById('active-jar-theme');
       themeEl.classList.remove('theme-gold', 'theme-neon', 'theme-rose');
       themeEl.classList.add('theme-' + (currentJar.theme || 'gold'));
 
       const tokens = document.getElementById('jar-tokens-container');
       tokens.innerHTML = '';
-      currentJar.wishes.forEach((w, i) => {
+      (currentJar.wishes || []).forEach((w, i) => {
         const span = document.createElement('span');
         span.className = 'text-xl animate-bob absolute';
         const left = 16 + ((i * 29) % 64);
@@ -416,9 +441,10 @@
       });
 
       const list = document.getElementById('wishes-list');
-      list.innerHTML = currentJar.wishes.length === 0
-        ? '<div class="text-center py-10 text-xs text-slate-400">No wishes yet. Share your link or switch to Friend View to drop a test wish!</div>'
-        : currentJar.wishes.map(w => `
+      const wishes = currentJar.wishes || [];
+      list.innerHTML = wishes.length === 0
+        ? '<div class="text-center py-10 text-xs text-slate-400">No wishes yet. Share your link on WhatsApp so friends can drop wishes!</div>'
+        : wishes.map(w => `
           <div class="rounded-2xl bg-slate-900/70 border border-slate-700/60 p-4 flex items-start gap-3">
             <span class="text-2xl">${w.icon}</span>
             <div class="flex-1">
@@ -429,15 +455,15 @@
       document.getElementById('btn-reveal').textContent = isRevealed ? 'Lock Wishes' : 'Preview Unlock';
     }
 
-    function setJarPerspective(mode) {
+    window.setJarPerspective = function(mode) {
       const isOwner = mode === 'owner';
       document.getElementById('panel-owner').classList.toggle('hidden', !isOwner);
       document.getElementById('panel-friend').classList.toggle('hidden', isOwner);
       document.getElementById('tab-owner').className = isOwner ? 'px-4 py-1.5 rounded-full text-xs font-semibold transition bg-amber-400 text-obsidian' : 'px-4 py-1.5 rounded-full text-xs font-semibold transition text-slate-300 hover:text-white';
       document.getElementById('tab-friend').className = !isOwner ? 'px-4 py-1.5 rounded-full text-xs font-semibold transition bg-amber-400 text-obsidian' : 'px-4 py-1.5 rounded-full text-xs font-semibold transition text-slate-300 hover:text-white';
-    }
+    };
 
-    function selectGift(icon) {
+    window.selectGift = function(icon) {
       selectedGift = icon;
       document.querySelectorAll('.gift-btn').forEach(btn => {
         const active = btn.dataset.gift === icon;
@@ -445,39 +471,55 @@
         btn.classList.toggle('bg-amber-400/15', active);
         btn.classList.toggle('border-slate-700', !active);
       });
-    }
+    };
 
-    function handleDropWish(e) {
+    window.handleDropWish = async function(e) {
       e.preventDefault();
       const from = document.getElementById('friend-name-input').value.trim() || 'Anonymous';
       const text = document.getElementById('friend-msg-input').value.trim();
       if (!text) return;
-      currentJar.wishes.unshift({ icon: selectedGift, from, text });
-      jars[currentJar.code] = currentJar;
-      saveJars(jars);
-      document.getElementById('friend-msg-input').value = '';
-      document.getElementById('friend-name-input').value = '';
-      renderJar();
-      launchConfetti();
-      showToast('Wish dropped into the jar! ✨');
-    }
+      const btn = document.getElementById('btn-drop-wish');
+      btn.disabled = true;
+      btn.textContent = 'Dropping...';
+      try {
+        const newWish = { icon: selectedGift, from, text, createdAt: Date.now() };
+        await updateDoc(doc(db, 'jars', currentJar.code), {
+          wishes: arrayUnion(newWish)
+        });
+        currentJar.wishes = [newWish, ...(currentJar.wishes || [])];
+        document.getElementById('friend-msg-input').value = '';
+        document.getElementById('friend-name-input').value = '';
+        renderJar();
+        launchConfetti();
+        showToast('Wish dropped into the jar! ✨');
+      } catch (err) {
+        showToast('Could not save wish. Try again.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Drop in Jar ✨';
+      }
+    };
 
-    function toggleRevealPreview() { isRevealed = !isRevealed; renderJar(); }
-    function openEnterCodeModal() { document.getElementById('modal-code').classList.remove('hidden'); }
-    function closeEnterCodeModal() { document.getElementById('modal-code').classList.add('hidden'); }
-    function submitEnterCode() {
+    window.toggleRevealPreview = function() { isRevealed = !isRevealed; renderJar(); };
+    window.openEnterCodeModal = function() { document.getElementById('modal-code').classList.remove('hidden'); };
+    window.closeEnterCodeModal = function() { document.getElementById('modal-code').classList.add('hidden'); };
+    window.submitEnterCode = async function() {
       const code = document.getElementById('enter-code-input').value.trim().toUpperCase();
-      if (jars[code]) { currentJar = jars[code]; closeEnterCodeModal(); navigate('jar'); }
-      else showToast('Code not found. Try MK-2027');
-    }
-    function openSupportModal() { document.getElementById('modal-support').classList.remove('hidden'); }
-    function closeSupportModal() { document.getElementById('modal-support').classList.add('hidden'); }
-    function copyText(text, msg) { navigator.clipboard?.writeText(text); showToast(msg || 'Copied!'); }
-    function copyShareLink() { copyText(`${window.location.origin}${window.location.pathname}?jar=${currentJar.code}`, 'Share link copied!'); }
-    function shareWhatsApp() {
+      if (!code) return;
+      const ok = await fetchJar(code, 'owner');
+      if (ok) closeEnterCodeModal();
+      else showToast('Jar code not found!');
+    };
+    window.openSupportModal = function() { document.getElementById('modal-support').classList.remove('hidden'); };
+    window.closeSupportModal = function() { document.getElementById('modal-support').classList.add('hidden'); };
+    window.copyText = function(text, msg) { navigator.clipboard?.writeText(text); showToast(msg || 'Copied!'); };
+    window.copyShareLink = function() { window.copyText(`${window.location.origin}${window.location.pathname}?jar=${currentJar.code}`, 'Share link copied!'); };
+    window.shareWhatsApp = function() {
       const url = `${window.location.origin}${window.location.pathname}?jar=${currentJar.code}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(`Drop a secret wish in my 2027 MOKOHO Jar! Opens Jan 1 at midnight: ${url}`)}`, '_blank');
-    }
+    };
+    window.currentJar = currentJar;
+
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
@@ -485,12 +527,15 @@
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
     }
+    window.showToast = showToast;
+
     function updateCountdown() {
       const diff = Math.max(0, new Date('2027-01-01T00:00:00').getTime() - Date.now());
       const d = Math.floor(diff / 86400000), h = Math.floor((diff % 86400000) / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
       const el = document.getElementById('countdown-display');
       if (el) el.textContent = `${d}d ${h}h ${m}m ${s}s`;
     }
+
     function launchConfetti() {
       const c = document.getElementById('confetti-canvas'), ctx = c.getContext('2d');
       c.width = window.innerWidth; c.height = window.innerHeight;
@@ -502,9 +547,15 @@
         if (++frames < 55) requestAnimationFrame(tick); else ctx.clearRect(0, 0, c.width, c.height);
       })();
     }
+
     setLanguage('en');
     updateCountdown();
     setInterval(updateCountdown, 1000);
+
+    const urlJar = new URLSearchParams(window.location.search).get('jar');
+    if (urlJar) {
+      fetchJar(urlJar.toUpperCase(), 'friend');
+    }
   </script>
 </body>
 </html>
