@@ -318,7 +318,7 @@
     </div>
   </div>
 
-  <!-- SUPPORT MODAL (INDIA UPI + INTERNATIONAL KO-FI / BUY ME A COFFEE) -->
+  <!-- SUPPORT MODAL (INDIA UPI + INTERNATIONAL BUY ME A COFFEE) -->
   <div id="modal-support" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
     <div class="glass-strong w-full max-w-sm rounded-3xl p-6 relative text-center">
       <button onclick="closeSupportModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg">✕</button>
@@ -353,14 +353,11 @@
         </div>
       </div>
 
-      <!-- International Section (Ko-fi / Buy Me a Coffee) -->
+      <!-- International Section (Buy Me a Coffee) -->
       <div id="pay-section-intl" class="hidden space-y-3">
         <p class="text-[11px] text-slate-400 leading-relaxed" data-i18n="intlDesc">Supports Cards, Apple Pay, Google Pay &amp; PayPal worldwide (including Spain &amp; Europe).</p>
-        <a id="intl-kofi-link" href="https://ko-fi.com/YOUR_USERNAME" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-sky-400 to-indigo-500 text-white font-semibold text-sm shadow-lg shadow-sky-500/20 hover:brightness-110 transition flex items-center justify-center gap-2">
-          <span>☕</span><span data-i18n="kofiBtn">Support on Ko-fi (Card / PayPal)</span>
-        </a>
-        <a id="intl-bmc-link" href="https://buymeacoffee.com/YOUR_USERNAME" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 text-obsidian font-semibold text-sm shadow-lg shadow-amber-500/20 hover:brightness-110 transition flex items-center justify-center gap-2">
-          <span>💛</span><span data-i18n="bmcBtn">Buy Me a Coffee</span>
+        <a id="intl-bmc-link" href="https://buymeacoffee.com/mokoho" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 text-obsidian font-semibold text-sm shadow-lg shadow-amber-500/20 hover:brightness-110 transition flex items-center justify-center gap-2">
+          <span>☕</span><span data-i18n="bmcBtn">Buy Me a Coffee</span>
         </a>
       </div>
     </div>
@@ -370,12 +367,8 @@
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[120] glass-strong px-4 py-2.5 rounded-full text-xs font-medium text-amber-100 shadow-2xl border border-amber-400/40"></div>
 
   <script>
-    // =====================================================
-    // UPDATE THESE THREE VALUES WITH YOUR ACTUAL LINKS:
-    // =====================================================
     const UPI_ID = 'mmohitkanojia@okhdfcbank';
-    const KOFI_URL = 'https://ko-fi.com/YOUR_USERNAME';
-    const BMC_URL = 'https://buymeacoffee.com/YOUR_USERNAME';
+    const BMC_URL = 'https://buymeacoffee.com/mokoho';
 
     let selectedAmount = 49;
     let currentLang = localStorage.getItem('mokoho_lang') || 'en';
@@ -430,7 +423,6 @@
         supportModalSub: 'MOKOHO is free & ad-free. Buy the creator a chai or coffee to keep the servers glowing for 2027!',
         payTabIntl: '🌍 International',
         intlDesc: 'Supports Cards, Apple Pay, Google Pay & PayPal worldwide (including Spain & Europe).',
-        kofiBtn: 'Support on Ko-fi (Card / PayPal)',
         bmcBtn: 'Buy Me a Coffee',
         upiIdLabel: 'UPI ID',
         payViaUpi: 'Pay ₹{amt} via UPI App',
@@ -489,7 +481,6 @@
         supportModalSub: 'MOKOHO पूरी तरह फ्री और ऐड-फ्री है। क्रिएटर को एक चाय पिलाकर सपोर्ट करें!',
         payTabIntl: '🌍 इंटरनेशनल',
         intlDesc: 'दुनिया भर के कार्ड, Apple Pay, Google Pay और PayPal को सपोर्ट करता है।',
-        kofiBtn: 'Ko-fi पर सपोर्ट करें (Card / PayPal)',
         bmcBtn: 'Buy Me a Coffee',
         upiIdLabel: 'UPI आईडी',
         payViaUpi: 'UPI ऐप से ₹{amt} पे करें',
@@ -548,7 +539,6 @@
         supportModalSub: 'MOKOHO es gratis y sin anuncios. ¡Invítale un café al creador para mantenerlo vivo en 2027!',
         payTabIntl: '🌍 Internacional',
         intlDesc: 'Acepta tarjetas, Apple Pay, Google Pay y PayPal en España y todo el mundo.',
-        kofiBtn: 'Apoyar en Ko-fi (Tarjeta / PayPal)',
         bmcBtn: 'Buy Me a Coffee',
         upiIdLabel: 'ID de UPI',
         payViaUpi: 'Pagar ₹{amt} vía App UPI',
@@ -601,7 +591,6 @@
         el.placeholder = t(el.dataset.i18nPlaceholder);
       });
 
-      // Automatically default Spanish users to International payments
       if (lang === 'es') {
         setPayMethod('intl');
       } else {
@@ -810,7 +799,6 @@
 
     function openSupportModal() {
       updateUpiButton();
-      document.getElementById('intl-kofi-link').href = KOFI_URL;
       document.getElementById('intl-bmc-link').href = BMC_URL;
       setPayMethod(currentLang === 'es' ? 'intl' : 'upi');
       document.getElementById('modal-support').classList.remove('hidden');
