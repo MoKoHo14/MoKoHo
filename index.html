@@ -232,7 +232,10 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div class="lg:col-span-5 glass rounded-3xl p-6 flex flex-col items-center text-center">
             <h2 id="jar-title" class="font-serif text-2xl font-bold text-white mb-1">MOKOHO's 2027 Jar</h2>
-            <p class="text-xs text-slate-400 mb-5"><span id="wish-count-text" class="text-amber-300 font-semibold">0</span> <span data-i18n="wishesSealed">wishes sealed inside</span></p>
+            <p class="text-xs text-slate-400 mb-5">
+              <span id="wish-count-text" class="text-amber-300 font-semibold">0</span>
+              <span data-i18n="wishesSealed">wishes sealed inside</span>
+            </p>
             <div id="active-jar-theme" class="relative w-56 h-72 flex items-center justify-center theme-gold mb-5">
               <div class="absolute inset-4 rounded-full blur-3xl animate-glow" style="background: var(--jar-glow);"></div>
               <div class="relative w-44 h-64 flex flex-col items-center">
@@ -294,6 +297,14 @@
                   Drop in Jar ✨
                 </button>
               </form>
+
+              <!-- Viral Loop CTA -->
+              <div id="viral-cta" class="hidden mt-5 pt-4 border-t border-slate-700/70 text-center">
+                <p class="text-xs text-slate-300 mb-2.5" data-i18n="viralPrompt">Want friends to fill yours too?</p>
+                <button type="button" onclick="navigate('create')" class="w-full py-2.5 rounded-xl glass hover:border-amber-300/50 text-amber-200 text-xs font-semibold transition" data-i18n="createOwnJarBtn">
+                  Create your own 2027 jar ✨
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -366,6 +377,91 @@
   <!-- TOAST -->
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[120] glass-strong px-4 py-2.5 rounded-full text-xs font-medium text-amber-100 shadow-2xl border border-amber-400/40"></div>
 
+  <!-- ===================================================== -->
+  <!-- FIREBASE FIRESTORE CLOUD SYNC (WITH LOCAL FALLBACK)   -->
+  <!-- ===================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      onSnapshot,
+      arrayUnion
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBv8BwQwSU_4sKHVgZTHktq2iczK3C-ODg",
+      authDomain: "mokoho-8172e.firebaseapp.com",
+      projectId: "mokoho-8172e",
+      storageBucket: "mokoho-8172e.firebasestorage.app",
+      messagingSenderId: "333303532854",
+      appId: "1:333303532854:web:007fe00465be39a941b797",
+      measurementId: "G-PZ43VH733Y"
+    };
+
+    const isFirebaseConfigured =
+      firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("YOUR_");
+
+    let db = null;
+    let unsubscribeJar = null;
+
+    if (isFirebaseConfigured) {
+      try {
+        const app = initializeApp(firebaseConfig);
+        getAnalytics(app);
+        db = getFirestore(app);
+      } catch (err) {
+        console.warn("Firebase init failed, using localStorage fallback:", err);
+      }
+    }
+
+    window.cloudSaveNewJar = async function (jar) {
+      if (!db) return;
+      await setDoc(doc(db, "jars", jar.code), {
+        code: jar.code,
+        owner: jar.owner,
+        theme: jar.theme || "gold",
+        wishes: jar.wishes || [],
+        createdAt: Date.now()
+      });
+    };
+
+    window.cloudAddWish = async function (code, wish) {
+      if (!db) return;
+      await setDoc(
+        doc(db, "jars", code),
+        { code, wishes: arrayUnion(wish) },
+        { merge: true }
+      );
+    };
+
+    window.cloudLoadAndSubscribeJar = async function (code, onUpdate) {
+      if (!db) return null;
+      const ref = doc(db, "jars", code);
+      try {
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          onUpdate(snap.data());
+        }
+      } catch (err) {
+        console.warn("Firestore getDoc error:", err);
+      }
+      if (unsubscribeJar) {
+        unsubscribeJar();
+        unsubscribeJar = null;
+      }
+      unsubscribeJar = onSnapshot(ref, (snap) => {
+        if (snap.exists()) {
+          onUpdate(snap.data());
+        }
+      });
+      return true;
+    };
+  </script>
+
   <script>
     const UPI_ID = 'mmohitkanojia@okhdfcbank';
     const BMC_URL = 'https://buymeacoffee.com/mokoho';
@@ -416,6 +512,8 @@
         friendMsgLabel: 'Your wish, memory, or roast',
         friendMsgPh: 'Write something for 2027...',
         dropBtn: 'Drop in Jar ✨',
+        viralPrompt: 'Want friends to fill yours too?',
+        createOwnJarBtn: 'Create your own 2027 jar ✨',
         modalCodeTitle: 'Open a Jar',
         modalCodeSub: 'Enter the access code shared with you (e.g., MK-2027).',
         openJarBtn: 'Open Jar',
@@ -474,6 +572,8 @@
         friendMsgLabel: 'आपकी विश, याद या रोस्ट',
         friendMsgPh: '2027 के लिए कुछ लिखें...',
         dropBtn: 'जार में डालें ✨',
+        viralPrompt: 'क्या आप भी अपने दोस्तों से अपना जार भरवाना चाहते हैं?',
+        createOwnJarBtn: 'अपना 2027 जार बनाएं ✨',
         modalCodeTitle: 'जार खोलें',
         modalCodeSub: 'शेयर किया गया एक्सेस कोड डालें (जैसे: MK-2027)।',
         openJarBtn: 'जार खोलें',
@@ -532,6 +632,8 @@
         friendMsgLabel: 'Tu deseo, recuerdo o broma',
         friendMsgPh: 'Escribe algo para 2027...',
         dropBtn: 'Dejar en el frasco ✨',
+        viralPrompt: '¿Quieres que tus amigos llenen el tuyo?',
+        createOwnJarBtn: 'Crea tu propio frasco 2027 ✨',
         modalCodeTitle: 'Abrir un Frasco',
         modalCodeSub: 'Ingresa el código compartido contigo (ej., MK-2027).',
         openJarBtn: 'Abrir Frasco',
@@ -638,7 +740,7 @@
       });
     }
 
-    function handleCreateJar(e) {
+    async function handleCreateJar(e) {
       e.preventDefault();
       const name = document.getElementById('owner-name-input').value.trim() || 'Friend';
       const code = randomCode();
@@ -646,6 +748,18 @@
       const store = loadStore();
       store[code] = currentJar;
       saveStore(store);
+      if (window.cloudSaveNewJar) {
+        try { await window.cloudSaveNewJar(currentJar); } catch (err) { console.warn(err); }
+      }
+      if (window.cloudLoadAndSubscribeJar) {
+        window.cloudLoadAndSubscribeJar(code, (cloudJar) => {
+          currentJar = cloudJar;
+          const s = loadStore();
+          s[code] = currentJar;
+          saveStore(s);
+          renderJar();
+        });
+      }
       window.location.hash = code;
       setJarPerspective('owner');
       renderJar();
@@ -679,23 +793,31 @@
       });
     }
 
-    function handleDropWish(e) {
+    async function handleDropWish(e) {
       e.preventDefault();
       if (!currentJar) return;
       const from = document.getElementById('friend-name-input').value.trim();
       const message = document.getElementById('friend-msg-input').value.trim();
       if (!message) return;
-      currentJar.wishes.push({
+      const wish = {
         icon: selectedGift,
         from: from || '',
         message,
         createdAt: Date.now()
-      });
+      };
+      currentJar.wishes = Array.isArray(currentJar.wishes) ? currentJar.wishes : [];
+      currentJar.wishes.push(wish);
       const store = loadStore();
       store[currentJar.code] = currentJar;
       saveStore(store);
+
+      if (window.cloudAddWish) {
+        try { await window.cloudAddWish(currentJar.code, wish); } catch (err) { console.warn(err); }
+      }
+
       document.getElementById('friend-name-input').value = '';
       document.getElementById('friend-msg-input').value = '';
+      document.getElementById('viral-cta')?.classList.remove('hidden');
       renderJar();
       launchConfetti();
       showToast(t('wishAdded'));
@@ -712,15 +834,16 @@
 
     function renderJar() {
       if (!currentJar) return;
-      document.getElementById('jar-title').textContent = t('jarTitleFmt').replace('{name}', currentJar.owner);
+      const wishes = Array.isArray(currentJar.wishes) ? currentJar.wishes : [];
+      document.getElementById('jar-title').textContent = t('jarTitleFmt').replace('{name}', currentJar.owner || 'Friend');
       document.getElementById('jar-code-display').textContent = currentJar.code;
-      document.getElementById('wish-count-text').textContent = currentJar.wishes.length;
+      document.getElementById('wish-count-text').textContent = wishes.length;
       const themeBox = document.getElementById('active-jar-theme');
       themeBox.className = `relative w-56 h-72 flex items-center justify-center theme-${currentJar.theme || 'gold'} mb-5`;
 
       const tokens = document.getElementById('jar-tokens-container');
       tokens.innerHTML = '';
-      currentJar.wishes.slice(-14).forEach((w, idx) => {
+      wishes.slice(-14).forEach((w, idx) => {
         const span = document.createElement('span');
         span.textContent = w.icon || '✨';
         const left = 12 + ((idx * 23) % 68);
@@ -736,10 +859,10 @@
       const list = document.getElementById('wishes-list');
       document.getElementById('btn-reveal').textContent = revealPreview ? t('hidePreview') : t('previewUnlock');
 
-      if (!currentJar.wishes.length) {
+      if (!wishes.length) {
         list.innerHTML = `<div class="text-center py-10 text-xs text-slate-400 border border-dashed border-slate-700/80 rounded-2xl">${escapeHtml(t('emptyWishes'))}</div>`;
       } else {
-        list.innerHTML = currentJar.wishes.map(w => `
+        list.innerHTML = wishes.map(w => `
           <div class="rounded-2xl bg-slate-900/70 border border-slate-700/70 p-4 flex items-start gap-3">
             <span class="text-2xl leading-none">${escapeHtml(w.icon || '✨')}</span>
             <div class="flex-1 min-w-0">
@@ -757,19 +880,33 @@
     function openEnterCodeModal() { document.getElementById('modal-enter-code').classList.remove('hidden'); }
     function closeEnterCodeModal() { document.getElementById('modal-enter-code').classList.add('hidden'); }
 
-    function handleEnterCode(e) {
-      e.preventDefault();
-      const code = document.getElementById('enter-code-input').value.trim().toUpperCase();
-      if (!code) return;
+    async function openJarByCode(code, perspective) {
       const store = loadStore();
       currentJar = store[code] || { code, owner: 'Friend', theme: 'gold', wishes: [] };
       store[code] = currentJar;
       saveStore(store);
-      closeEnterCodeModal();
       window.location.hash = code;
-      setJarPerspective('friend');
+      setJarPerspective(perspective);
       renderJar();
       navigate('jar');
+
+      if (window.cloudLoadAndSubscribeJar) {
+        window.cloudLoadAndSubscribeJar(code, (cloudJar) => {
+          currentJar = cloudJar;
+          const s = loadStore();
+          s[code] = currentJar;
+          saveStore(s);
+          renderJar();
+        });
+      }
+    }
+
+    function handleEnterCode(e) {
+      e.preventDefault();
+      const code = document.getElementById('enter-code-input').value.trim().toUpperCase();
+      if (!code) return;
+      closeEnterCodeModal();
+      openJarByCode(code, 'friend');
     }
 
     function selectAmount(amt) {
@@ -884,11 +1021,7 @@
 
     const hashCode = window.location.hash.replace('#', '').trim().toUpperCase();
     if (hashCode && hashCode.startsWith('MK-')) {
-      const store = loadStore();
-      currentJar = store[hashCode] || { code: hashCode, owner: 'Friend', theme: 'gold', wishes: [] };
-      setJarPerspective('friend');
-      renderJar();
-      navigate('jar');
+      openJarByCode(hashCode, 'friend');
     }
   </script>
 
