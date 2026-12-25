@@ -94,6 +94,7 @@
     .view-fade { animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
     @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
     .lang-active { background: #fbbf24; color: #060812; font-weight: 700; }
+    .pay-tab-active { background: rgba(251, 191, 36, 0.2); border-color: rgba(251, 191, 36, 0.65); color: #fde68a; }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-400/30 selection:text-amber-100">
@@ -317,30 +318,50 @@
     </div>
   </div>
 
-  <!-- SUPPORT / UPI MODAL -->
+  <!-- SUPPORT MODAL (INDIA UPI + INTERNATIONAL KO-FI / BUY ME A COFFEE) -->
   <div id="modal-support" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
     <div class="glass-strong w-full max-w-sm rounded-3xl p-6 relative text-center">
       <button onclick="closeSupportModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg">✕</button>
       <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-400/15 border border-amber-300/35 flex items-center justify-center text-2xl mb-3">💛</div>
       <h3 class="font-serif text-2xl font-bold text-white mb-1" data-i18n="supportModalTitle">Support MOKOHO</h3>
-      <p class="text-xs text-slate-300/85 mb-5" data-i18n="supportModalSub">MOKOHO is free &amp; ad-free. Buy the creator a chai or coffee via UPI to keep the servers glowing for 2027!</p>
+      <p class="text-xs text-slate-300/85 mb-4" data-i18n="supportModalSub">MOKOHO is free &amp; ad-free. Buy the creator a chai or coffee to keep the servers glowing for 2027!</p>
 
-      <div class="grid grid-cols-3 gap-2 mb-4">
-        <button type="button" onclick="selectAmount(29)" data-amt="29" class="amt-btn py-2 rounded-xl border border-slate-700 bg-slate-900/70 text-xs font-semibold text-slate-200 transition">₹29</button>
-        <button type="button" onclick="selectAmount(49)" data-amt="49" class="amt-btn py-2 rounded-xl border border-amber-400 bg-amber-400/15 text-xs font-semibold text-amber-200 transition">₹49</button>
-        <button type="button" onclick="selectAmount(99)" data-amt="99" class="amt-btn py-2 rounded-xl border border-slate-700 bg-slate-900/70 text-xs font-semibold text-slate-200 transition">₹99</button>
+      <!-- Region Toggle -->
+      <div class="grid grid-cols-2 gap-2 mb-4">
+        <button type="button" onclick="setPayMethod('upi')" id="tab-pay-upi" class="pay-tab-active py-2 rounded-xl border border-slate-700 bg-slate-900/70 text-xs font-semibold text-slate-200 transition">🇮🇳 India (UPI)</button>
+        <button type="button" onclick="setPayMethod('intl')" id="tab-pay-intl" class="py-2 rounded-xl border border-slate-700 bg-slate-900/70 text-xs font-semibold text-slate-200 transition" data-i18n="payTabIntl">🌍 International</button>
       </div>
 
-      <a id="upi-pay-link" href="upi://pay?pa=mmohitkanojia@okhdfcbank&pn=MOKOHO&am=49&cu=INR&tn=Support%20MOKOHO%202027" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 text-obsidian font-semibold text-sm shadow-lg shadow-amber-500/20 hover:brightness-110 transition flex items-center justify-center gap-2 mb-3">
-        <span>⚡</span><span id="upi-pay-label">Pay ₹49 via UPI App</span>
-      </a>
-
-      <div class="flex items-center justify-between bg-slate-900/80 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-left">
-        <div>
-          <p class="text-[10px] uppercase tracking-wider text-slate-400" data-i18n="upiIdLabel">UPI ID</p>
-          <p class="font-mono text-xs text-amber-200 select-all">mmohitkanojia@okhdfcbank</p>
+      <!-- India UPI Section -->
+      <div id="pay-section-upi">
+        <div class="grid grid-cols-3 gap-2 mb-4">
+          <button type="button" onclick="selectAmount(29)" data-amt="29" class="amt-btn py-2 rounded-xl border border-slate-700 bg-slate-900/70 text-xs font-semibold text-slate-200 transition">₹29</button>
+          <button type="button" onclick="selectAmount(49)" data-amt="49" class="amt-btn py-2 rounded-xl border border-amber-400 bg-amber-400/15 text-xs font-semibold text-amber-200 transition">₹49</button>
+          <button type="button" onclick="selectAmount(99)" data-amt="99" class="amt-btn py-2 rounded-xl border border-slate-700 bg-slate-900/70 text-xs font-semibold text-slate-200 transition">₹99</button>
         </div>
-        <button onclick="copyText('mmohitkanojia@okhdfcbank', t('copiedUpi'))" class="text-xs px-3 py-1.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-400/30 transition" data-i18n="copyBtn">Copy</button>
+
+        <a id="upi-pay-link" href="upi://pay?pa=mmohitkanojia@okhdfcbank&pn=MOKOHO&am=49&cu=INR&tn=Support%20MOKOHO%202027" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 text-obsidian font-semibold text-sm shadow-lg shadow-amber-500/20 hover:brightness-110 transition flex items-center justify-center gap-2 mb-3">
+          <span>⚡</span><span id="upi-pay-label">Pay ₹49 via UPI App</span>
+        </a>
+
+        <div class="flex items-center justify-between bg-slate-900/80 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-left">
+          <div>
+            <p class="text-[10px] uppercase tracking-wider text-slate-400" data-i18n="upiIdLabel">UPI ID</p>
+            <p class="font-mono text-xs text-amber-200 select-all">mmohitkanojia@okhdfcbank</p>
+          </div>
+          <button onclick="copyText('mmohitkanojia@okhdfcbank', t('copiedUpi'))" class="text-xs px-3 py-1.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-400/30 transition" data-i18n="copyBtn">Copy</button>
+        </div>
+      </div>
+
+      <!-- International Section (Ko-fi / Buy Me a Coffee) -->
+      <div id="pay-section-intl" class="hidden space-y-3">
+        <p class="text-[11px] text-slate-400 leading-relaxed" data-i18n="intlDesc">Supports Cards, Apple Pay, Google Pay &amp; PayPal worldwide (including Spain &amp; Europe).</p>
+        <a id="intl-kofi-link" href="https://ko-fi.com/YOUR_USERNAME" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-sky-400 to-indigo-500 text-white font-semibold text-sm shadow-lg shadow-sky-500/20 hover:brightness-110 transition flex items-center justify-center gap-2">
+          <span>☕</span><span data-i18n="kofiBtn">Support on Ko-fi (Card / PayPal)</span>
+        </a>
+        <a id="intl-bmc-link" href="https://buymeacoffee.com/YOUR_USERNAME" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 text-obsidian font-semibold text-sm shadow-lg shadow-amber-500/20 hover:brightness-110 transition flex items-center justify-center gap-2">
+          <span>💛</span><span data-i18n="bmcBtn">Buy Me a Coffee</span>
+        </a>
       </div>
     </div>
   </div>
@@ -349,7 +370,13 @@
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[120] glass-strong px-4 py-2.5 rounded-full text-xs font-medium text-amber-100 shadow-2xl border border-amber-400/40"></div>
 
   <script>
+    // =====================================================
+    // UPDATE THESE THREE VALUES WITH YOUR ACTUAL LINKS:
+    // =====================================================
     const UPI_ID = 'mmohitkanojia@okhdfcbank';
+    const KOFI_URL = 'https://ko-fi.com/YOUR_USERNAME';
+    const BMC_URL = 'https://buymeacoffee.com/YOUR_USERNAME';
+
     let selectedAmount = 49;
     let currentLang = localStorage.getItem('mokoho_lang') || 'en';
     let selectedTheme = 'gold';
@@ -400,7 +427,11 @@
         modalCodeSub: 'Enter the access code shared with you (e.g., MK-2027).',
         openJarBtn: 'Open Jar',
         supportModalTitle: 'Support MOKOHO',
-        supportModalSub: 'MOKOHO is free & ad-free. Buy the creator a chai or coffee via UPI to keep the servers glowing for 2027!',
+        supportModalSub: 'MOKOHO is free & ad-free. Buy the creator a chai or coffee to keep the servers glowing for 2027!',
+        payTabIntl: '🌍 International',
+        intlDesc: 'Supports Cards, Apple Pay, Google Pay & PayPal worldwide (including Spain & Europe).',
+        kofiBtn: 'Support on Ko-fi (Card / PayPal)',
+        bmcBtn: 'Buy Me a Coffee',
         upiIdLabel: 'UPI ID',
         payViaUpi: 'Pay ₹{amt} via UPI App',
         copiedCode: 'Access code copied!',
@@ -455,7 +486,11 @@
         modalCodeSub: 'शेयर किया गया एक्सेस कोड डालें (जैसे: MK-2027)।',
         openJarBtn: 'जार खोलें',
         supportModalTitle: 'MOKOHO को सपोर्ट करें',
-        supportModalSub: 'MOKOHO पूरी तरह फ्री और ऐड-फ्री है। UPI के ज़रिए क्रिएटर को एक चाय पिलाकर सपोर्ट करें!',
+        supportModalSub: 'MOKOHO पूरी तरह फ्री और ऐड-फ्री है। क्रिएटर को एक चाय पिलाकर सपोर्ट करें!',
+        payTabIntl: '🌍 इंटरनेशनल',
+        intlDesc: 'दुनिया भर के कार्ड, Apple Pay, Google Pay और PayPal को सपोर्ट करता है।',
+        kofiBtn: 'Ko-fi पर सपोर्ट करें (Card / PayPal)',
+        bmcBtn: 'Buy Me a Coffee',
         upiIdLabel: 'UPI आईडी',
         payViaUpi: 'UPI ऐप से ₹{amt} पे करें',
         copiedCode: 'एक्सेस कोड कॉपी हो गया!',
@@ -510,7 +545,11 @@
         modalCodeSub: 'Ingresa el código compartido contigo (ej., MK-2027).',
         openJarBtn: 'Abrir Frasco',
         supportModalTitle: 'Apoyar a MOKOHO',
-        supportModalSub: 'MOKOHO es gratis y sin anuncios. ¡Invítale un café al creador vía UPI para mantenerlo vivo en 2027!',
+        supportModalSub: 'MOKOHO es gratis y sin anuncios. ¡Invítale un café al creador para mantenerlo vivo en 2027!',
+        payTabIntl: '🌍 Internacional',
+        intlDesc: 'Acepta tarjetas, Apple Pay, Google Pay y PayPal en España y todo el mundo.',
+        kofiBtn: 'Apoyar en Ko-fi (Tarjeta / PayPal)',
+        bmcBtn: 'Buy Me a Coffee',
         upiIdLabel: 'ID de UPI',
         payViaUpi: 'Pagar ₹{amt} vía App UPI',
         copiedCode: '¡Código copiado!',
@@ -526,6 +565,14 @@
 
     function t(key) {
       return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+    }
+
+    function setPayMethod(method) {
+      const isUpi = method === 'upi';
+      document.getElementById('pay-section-upi').classList.toggle('hidden', !isUpi);
+      document.getElementById('pay-section-intl').classList.toggle('hidden', isUpi);
+      document.getElementById('tab-pay-upi').classList.toggle('pay-tab-active', isUpi);
+      document.getElementById('tab-pay-intl').classList.toggle('pay-tab-active', !isUpi);
     }
 
     function setLanguage(lang) {
@@ -553,6 +600,13 @@
       document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
         el.placeholder = t(el.dataset.i18nPlaceholder);
       });
+
+      // Automatically default Spanish users to International payments
+      if (lang === 'es') {
+        setPayMethod('intl');
+      } else {
+        setPayMethod('upi');
+      }
 
       updateUpiButton();
       if (currentJar) {
@@ -756,6 +810,9 @@
 
     function openSupportModal() {
       updateUpiButton();
+      document.getElementById('intl-kofi-link').href = KOFI_URL;
+      document.getElementById('intl-bmc-link').href = BMC_URL;
+      setPayMethod(currentLang === 'es' ? 'intl' : 'upi');
       document.getElementById('modal-support').classList.remove('hidden');
     }
     function closeSupportModal() { document.getElementById('modal-support').classList.add('hidden'); }
