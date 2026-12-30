@@ -363,9 +363,22 @@
           <button type="button" onclick="selectAmount(99)" data-amt="99" class="amt-btn py-2 rounded-xl border border-slate-700 bg-slate-900/70 text-xs font-semibold text-slate-200 transition">₹99</button>
         </div>
 
-        <a id="upi-pay-link" href="upi://pay?pa=mmohitkanojia@okhdfcbank&pn=MOKOHO&am=49&cu=INR&tn=Support%20MOKOHO%202027" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 text-obsidian font-semibold text-sm shadow-lg shadow-amber-500/20 hover:brightness-110 transition flex items-center justify-center gap-2 mb-3">
+        <a id="upi-pay-link" href="upi://pay?pa=mmohitkanojia@okhdfcbank&pn=MOKOHO&am=49&cu=INR&tn=Support%20MOKOHO%202027" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 text-obsidian font-semibold text-sm shadow-lg shadow-amber-500/20 hover:brightness-110 transition flex items-center justify-center gap-2 mb-2.5">
           <span>⚡</span><span id="upi-pay-label">Pay ₹49 via UPI App</span>
         </a>
+
+        <!-- Direct App Links (Prevents iOS from defaulting to WhatsApp) -->
+        <div class="grid grid-cols-3 gap-2 mb-3">
+          <a id="upi-gpay-link" href="gpay://upi/pay?pa=mmohitkanojia@okhdfcbank&pn=MOKOHO&am=49&cu=INR&tn=Support%20MOKOHO%202027" class="py-2 px-2 rounded-xl border border-slate-700/80 bg-slate-900/70 hover:border-amber-400/50 text-[11px] font-semibold text-slate-200 transition flex items-center justify-center gap-1">
+            <span>GPay</span>
+          </a>
+          <a id="upi-phonepe-link" href="phonepe://pay?pa=mmohitkanojia@okhdfcbank&pn=MOKOHO&am=49&cu=INR&tn=Support%20MOKOHO%202027" class="py-2 px-2 rounded-xl border border-slate-700/80 bg-slate-900/70 hover:border-amber-400/50 text-[11px] font-semibold text-slate-200 transition flex items-center justify-center gap-1">
+            <span>PhonePe</span>
+          </a>
+          <a id="upi-paytm-link" href="paytmmp://pay?pa=mmohitkanojia@okhdfcbank&pn=MOKOHO&am=49&cu=INR&tn=Support%20MOKOHO%202027" class="py-2 px-2 rounded-xl border border-slate-700/80 bg-slate-900/70 hover:border-amber-400/50 text-[11px] font-semibold text-slate-200 transition flex items-center justify-center gap-1">
+            <span>Paytm</span>
+          </a>
+        </div>
 
         <div class="flex items-center justify-between bg-slate-900/80 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-left">
           <div>
@@ -964,11 +977,16 @@
     }
 
     function updateUpiButton() {
+      const params = `pa=${encodeURIComponent(UPI_ID)}&pn=MOKOHO&am=${selectedAmount}&cu=INR&tn=${encodeURIComponent('Support MOKOHO 2027')}`;
       const link = document.getElementById('upi-pay-link');
+      const gpayLink = document.getElementById('upi-gpay-link');
+      const phonepeLink = document.getElementById('upi-phonepe-link');
+      const paytmLink = document.getElementById('upi-paytm-link');
       const label = document.getElementById('upi-pay-label');
-      if (link) {
-        link.href = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=MOKOHO&am=${selectedAmount}&cu=INR&tn=${encodeURIComponent('Support MOKOHO 2027')}`;
-      }
+      if (link) link.href = `upi://pay?${params}`;
+      if (gpayLink) gpayLink.href = `gpay://upi/pay?${params}`;
+      if (phonepeLink) phonepeLink.href = `phonepe://pay?${params}`;
+      if (paytmLink) paytmLink.href = `paytmmp://pay?${params}`;
       if (label) {
         label.textContent = t('payViaUpi').replace('{amt}', selectedAmount);
       }
