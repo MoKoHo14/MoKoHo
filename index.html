@@ -382,7 +382,7 @@
   <!-- ===================================================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
+    import { getAnalytics, logEvent } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
     import {
       getFirestore,
       doc,
@@ -406,17 +406,27 @@
       firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("YOUR_");
 
     let db = null;
+    let analytics = null;
     let unsubscribeJar = null;
 
     if (isFirebaseConfigured) {
       try {
         const app = initializeApp(firebaseConfig);
-        getAnalytics(app);
+        analytics = getAnalytics(app);
         db = getFirestore(app);
       } catch (err) {
         console.warn("Firebase init failed, using localStorage fallback:", err);
       }
     }
+
+    window.trackEvent = function (eventName, params = {}) {
+      if (!analytics) return;
+      try {
+        logEvent(analytics, eventName, params);
+      } catch (err) {
+        console.warn("Analytics logEvent error:", err);
+      }
+    };
 
     window.cloudSaveNewJar = async function (jar) {
       if (!db) return;
@@ -748,6 +758,9 @@
       const store = loadStore();
       store[code] = currentJar;
       saveStore(store);
+      if (window.trackEvent) {
+        window.trackEvent('jar_created', { theme: selectedTheme, language: currentLang });
+      }
       if (window.cloudSaveNewJar) {
         try { await window.cloudSaveNewJar(currentJar); } catch (err) { console.warn(err); }
       }
@@ -811,6 +824,9 @@
       store[currentJar.code] = currentJar;
       saveStore(store);
 
+      if (window.trackEvent) {
+        window.trackEvent('wish_dropped', { gift_icon: selectedGift, language: currentLang });
+      }
       if (window.cloudAddWish) {
         try { await window.cloudAddWish(currentJar.code, wish); } catch (err) { console.warn(err); }
       }
