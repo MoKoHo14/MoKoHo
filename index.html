@@ -355,37 +355,44 @@
         <button type="button" onclick="setPayMethod('intl')" id="tab-pay-intl" class="py-2 rounded-xl border border-slate-700 bg-slate-900/70 text-xs font-semibold text-slate-200 transition" data-i18n="payTabIntl">🌍 International</button>
       </div>
 
-      <!-- India UPI Section -->
+      <!-- India UPI Section (Copy UPI ID Primary to avoid NPCI risk-policy blocks) -->
       <div id="pay-section-upi">
-        <div class="grid grid-cols-3 gap-2 mb-4">
-          <button type="button" onclick="selectAmount(29)" data-amt="29" class="amt-btn py-2 rounded-xl border border-slate-700 bg-slate-900/70 text-xs font-semibold text-slate-200 transition">₹29</button>
-          <button type="button" onclick="selectAmount(49)" data-amt="49" class="amt-btn py-2 rounded-xl border border-amber-400 bg-amber-400/15 text-xs font-semibold text-amber-200 transition">₹49</button>
-          <button type="button" onclick="selectAmount(99)" data-amt="99" class="amt-btn py-2 rounded-xl border border-slate-700 bg-slate-900/70 text-xs font-semibold text-slate-200 transition">₹99</button>
+        <div class="bg-slate-900/80 border border-amber-400/35 rounded-2xl p-3.5 mb-3 text-left">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="min-w-0">
+              <p class="text-[10px] uppercase tracking-wider text-amber-300/90 font-semibold" data-i18n="upiIdLabel">UPI ID (Recommended)</p>
+              <p class="font-mono text-xs sm:text-sm text-white select-all truncate">mmohitkanojia@okhdfcbank</p>
+            </div>
+          </div>
+          <button type="button" onclick="copyText('mmohitkanojia@okhdfcbank', t('copiedUpi'))" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 text-obsidian font-semibold text-sm shadow-lg shadow-amber-500/20 hover:brightness-110 transition flex items-center justify-center gap-2">
+            <span>📋</span><span data-i18n="copyUpiPrimary">Copy UPI ID</span>
+          </button>
+          <p class="text-[11px] text-slate-300/85 mt-2 leading-snug text-center" data-i18n="upiPasteNote">
+            Paste in GPay, PhonePe, or Paytm to tip ₹29 / ₹49 / ₹99. Direct web links can trigger a “UPI risk policy” block on some phones.
+          </p>
         </div>
 
-        <a id="upi-pay-link" href="upi://pay?pa=mmohitkanojia@okhdfcbank&pn=MOKOHO&am=49&cu=INR&tn=Support%20MOKOHO%202027" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 text-obsidian font-semibold text-sm shadow-lg shadow-amber-500/20 hover:brightness-110 transition flex items-center justify-center gap-2 mb-2.5">
+        <div class="grid grid-cols-3 gap-2 mb-2.5">
+          <button type="button" onclick="selectAmount(29)" data-amt="29" class="amt-btn py-1.5 rounded-xl border border-slate-700 bg-slate-900/70 text-[11px] font-semibold text-slate-200 transition">₹29</button>
+          <button type="button" onclick="selectAmount(49)" data-amt="49" class="amt-btn py-1.5 rounded-xl border border-amber-400 bg-amber-400/15 text-[11px] font-semibold text-amber-200 transition">₹49</button>
+          <button type="button" onclick="selectAmount(99)" data-amt="99" class="amt-btn py-1.5 rounded-xl border border-slate-700 bg-slate-900/70 text-[11px] font-semibold text-slate-200 transition">₹99</button>
+        </div>
+
+        <p class="text-[10px] uppercase tracking-wider text-slate-400 mb-1.5" data-i18n="upiDirectLabel">Or try direct app link</p>
+        <a id="upi-pay-link" href="upi://pay?pa=mmohitkanojia@okhdfcbank&pn=MOKOHO&am=49&cu=INR&tn=Support%20MOKOHO%202027" class="w-full py-2 px-3 rounded-xl border border-slate-700/80 bg-slate-900/60 hover:border-amber-400/45 text-slate-200 text-xs font-medium transition flex items-center justify-center gap-1.5 mb-2">
           <span>⚡</span><span id="upi-pay-label">Pay ₹49 via UPI App</span>
         </a>
 
-        <!-- Direct App Links (Prevents iOS from defaulting to WhatsApp) -->
-        <div class="grid grid-cols-3 gap-2 mb-3">
-          <a id="upi-gpay-link" href="gpay://upi/pay?pa=mmohitkanojia@okhdfcbank&pn=MOKOHO&am=49&cu=INR&tn=Support%20MOKOHO%202027" class="py-2 px-2 rounded-xl border border-slate-700/80 bg-slate-900/70 hover:border-amber-400/50 text-[11px] font-semibold text-slate-200 transition flex items-center justify-center gap-1">
+        <div class="grid grid-cols-3 gap-2">
+          <a id="upi-gpay-link" href="gpay://upi/pay?pa=mmohitkanojia@okhdfcbank&pn=MOKOHO&am=49&cu=INR&tn=Support%20MOKOHO%202027" class="py-1.5 px-2 rounded-xl border border-slate-700/80 bg-slate-900/60 hover:border-amber-400/45 text-[11px] font-semibold text-slate-300 transition flex items-center justify-center">
             <span>GPay</span>
           </a>
-          <a id="upi-phonepe-link" href="phonepe://pay?pa=mmohitkanojia@okhdfcbank&pn=MOKOHO&am=49&cu=INR&tn=Support%20MOKOHO%202027" class="py-2 px-2 rounded-xl border border-slate-700/80 bg-slate-900/70 hover:border-amber-400/50 text-[11px] font-semibold text-slate-200 transition flex items-center justify-center gap-1">
+          <a id="upi-phonepe-link" href="phonepe://pay?pa=mmohitkanojia@okhdfcbank&pn=MOKOHO&am=49&cu=INR&tn=Support%20MOKOHO%202027" class="py-1.5 px-2 rounded-xl border border-slate-700/80 bg-slate-900/60 hover:border-amber-400/45 text-[11px] font-semibold text-slate-300 transition flex items-center justify-center">
             <span>PhonePe</span>
           </a>
-          <a id="upi-paytm-link" href="paytmmp://pay?pa=mmohitkanojia@okhdfcbank&pn=MOKOHO&am=49&cu=INR&tn=Support%20MOKOHO%202027" class="py-2 px-2 rounded-xl border border-slate-700/80 bg-slate-900/70 hover:border-amber-400/50 text-[11px] font-semibold text-slate-200 transition flex items-center justify-center gap-1">
+          <a id="upi-paytm-link" href="paytmmp://pay?pa=mmohitkanojia@okhdfcbank&pn=MOKOHO&am=49&cu=INR&tn=Support%20MOKOHO%202027" class="py-1.5 px-2 rounded-xl border border-slate-700/80 bg-slate-900/60 hover:border-amber-400/45 text-[11px] font-semibold text-slate-300 transition flex items-center justify-center">
             <span>Paytm</span>
           </a>
-        </div>
-
-        <div class="flex items-center justify-between bg-slate-900/80 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-left">
-          <div>
-            <p class="text-[10px] uppercase tracking-wider text-slate-400" data-i18n="upiIdLabel">UPI ID</p>
-            <p class="font-mono text-xs text-amber-200 select-all">mmohitkanojia@okhdfcbank</p>
-          </div>
-          <button onclick="copyText('mmohitkanojia@okhdfcbank', t('copiedUpi'))" class="text-xs px-3 py-1.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-400/30 transition" data-i18n="copyBtn">Copy</button>
         </div>
       </div>
 
@@ -557,7 +564,10 @@
         payTabIntl: '🌍 International',
         intlDesc: 'Supports Cards, Apple Pay, Google Pay & PayPal worldwide (including Spain & Europe).',
         bmcBtn: 'Buy Me a Coffee',
-        upiIdLabel: 'UPI ID',
+        upiIdLabel: 'UPI ID (Recommended)',
+        copyUpiPrimary: 'Copy UPI ID',
+        upiPasteNote: 'Paste in GPay, PhonePe, or Paytm to tip ₹29 / ₹49 / ₹99. Direct web links can trigger a “UPI risk policy” block on some phones.',
+        upiDirectLabel: 'Or try direct app link',
         payViaUpi: 'Pay ₹{amt} via UPI App',
         copiedCode: 'Access code copied!',
         copiedLink: 'Share link copied!',
@@ -621,7 +631,10 @@
         payTabIntl: '🌍 इंटरनेशनल',
         intlDesc: 'दुनिया भर के कार्ड, Apple Pay, Google Pay और PayPal को सपोर्ट करता है।',
         bmcBtn: 'Buy Me a Coffee',
-        upiIdLabel: 'UPI आईडी',
+        upiIdLabel: 'UPI आईडी (सबसे आसान)',
+        copyUpiPrimary: 'UPI आईडी कॉपी करें',
+        upiPasteNote: '₹29 / ₹49 / ₹99 भेजने के लिए इसे GPay, PhonePe या Paytm में पेस्ट करें। डायरेक्ट लिंक से कुछ फोन पर “UPI risk policy” एरर आ सकता है।',
+        upiDirectLabel: 'या डायरेक्ट ऐप लिंक ट्राई करें',
         payViaUpi: 'UPI ऐप से ₹{amt} पे करें',
         copiedCode: 'एक्सेस कोड कॉपी हो गया!',
         copiedLink: 'शेयर लिंक कॉपी हो गया!',
@@ -685,7 +698,10 @@
         payTabIntl: '🌍 Internacional',
         intlDesc: 'Acepta tarjetas, Apple Pay, Google Pay y PayPal en España y todo el mundo.',
         bmcBtn: 'Buy Me a Coffee',
-        upiIdLabel: 'ID de UPI',
+        upiIdLabel: 'ID de UPI (Recomendado)',
+        copyUpiPrimary: 'Copiar ID de UPI',
+        upiPasteNote: 'Pégalo en GPay, PhonePe o Paytm para enviar ₹29 / ₹49 / ₹99. Los enlaces directos pueden ser bloqueados por políticas de riesgo.',
+        upiDirectLabel: 'O prueba el enlace directo',
         payViaUpi: 'Pagar ₹{amt} vía App UPI',
         copiedCode: '¡Código copiado!',
         copiedLink: '¡Enlace copiado!',
