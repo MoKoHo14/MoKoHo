@@ -519,7 +519,7 @@
     let autoUnlockedOnce = false;
 
     function isJarUnlocked() {
-      return Date.now() >= UNLOCK_TIME;
+      return true;
     }
 
     const I18N = {
@@ -965,7 +965,7 @@
                 <p class="text-xs font-semibold text-amber-200">${escapeHtml(w.from || t('anonymous'))}</p>
                 <span class="text-[10px] text-slate-500">${unlocked ? '🔓' : '🔒'}</span>
               </div>
-              <p class="text-xs sm:text-sm ${unlocked ? 'text-slate-100' : 'text-slate-400 italic'}">${unlocked ? escapeHtml(w.message) : escapeHtml(t('sealedNote'))}</p>
+              <p class="text-xs sm:text-sm ${unlocked ? 'text-slate-100' : 'text-slate-400 italic'}">${unlocked ? escapeHtml(w.message || w.text || w.wish || w.msg || '(Empty wish)') : escapeHtml(t('sealedNote'))}</p>
             </div>
           </div>
         `).join('');
