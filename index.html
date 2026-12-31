@@ -507,12 +507,18 @@
   <script>
     const UPI_ID = 'mmohitkanojia@okhdfcbank';
     const BMC_URL = 'https://buymeacoffee.com/mokoho';
+    const UNLOCK_TIME = new Date('2027-01-01T00:00:00+05:30').getTime();
 
     let selectedAmount = 49;
     let currentLang = localStorage.getItem('mokoho_lang') || 'en';
     let selectedTheme = 'gold';
     let selectedGift = '📜';
     let revealPreview = false;
+    let autoUnlockedOnce = false;
+
+    function isJarUnlocked() {
+      return Date.now() >= UNLOCK_TIME;
+    }
 
     const I18N = {
       en: {
@@ -904,6 +910,8 @@
     function renderJar() {
       if (!currentJar) return;
       const wishes = Array.isArray(currentJar.wishes) ? currentJar.wishes : [];
+      const unlocked = isJarUnlocked() || revealPreview;
+
       document.getElementById('jar-title').textContent = t('jarTitleFmt').replace('{name}', currentJar.owner || 'Friend');
       document.getElementById('jar-code-display').textContent = currentJar.code;
       document.getElementById('wish-count-text').textContent = wishes.length;
@@ -926,7 +934,13 @@
       });
 
       const list = document.getElementById('wishes-list');
-      document.getElementById('btn-reveal').textContent = revealPreview ? t('hidePreview') : t('previewUnlock');
+      const btnReveal = document.getElementById('btn-reveal');
+      if (isJarUnlocked()) {
+        btnReveal.classList.add('hidden');
+      } else {
+        btnReveal.classList.remove('hidden');
+        btnReveal.textContent = revealPreview ? t('hidePreview') : t('previewUnlock');
+      }
 
       if (!wishes.length) {
         list.innerHTML = `<div class="text-center py-10 text-xs text-slate-400 border border-dashed border-slate-700/80 rounded-2xl">${escapeHtml(t('emptyWishes'))}</div>`;
@@ -937,9 +951,9 @@
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-2 mb-1">
                 <p class="text-xs font-semibold text-amber-200">${escapeHtml(w.from || t('anonymous'))}</p>
-                <span class="text-[10px] text-slate-500">${revealPreview ? '🔓' : '🔒'}</span>
+                <span class="text-[10px] text-slate-500">${unlocked ? '🔓' : '🔒'}</span>
               </div>
-              <p class="text-xs sm:text-sm ${revealPreview ? 'text-slate-100' : 'text-slate-400 italic'}">${revealPreview ? escapeHtml(w.message) : escapeHtml(t('sealedNote'))}</p>
+              <p class="text-xs sm:text-sm ${unlocked ? 'text-slate-100' : 'text-slate-400 italic'}">${unlocked ? escapeHtml(w.message) : escapeHtml(t('sealedNote'))}</p>
             </div>
           </div>
         `).join('');
@@ -1044,12 +1058,16 @@
     }
 
     function updateCountdown() {
-      const target = new Date('2027-01-01T00:00:00').getTime();
-      const diff = target - Date.now();
+      const diff = UNLOCK_TIME - Date.now();
       const el = document.getElementById('countdown-display');
       if (!el) return;
       if (diff <= 0) {
         el.textContent = t('unlocked');
+        if (!autoUnlockedOnce && currentJar) {
+          autoUnlockedOnce = true;
+          renderJar();
+          launchConfetti();
+        }
         return;
       }
       const d = Math.floor(diff / 86400000);
